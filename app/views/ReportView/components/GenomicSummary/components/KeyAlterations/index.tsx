@@ -31,8 +31,8 @@ import './index.scss';
 
 // DEVSU-3042 Validate notation, not the biological validity of genes, changes, or states.
 const newAlterationPatterns = [
-  /^germline [A-Z][A-Z0-9-]*:[A-Za-z]\.[A-Za-z0-9_*+?>=().-]+$/,
-  /^[A-Z][A-Z0-9-]*:[A-Za-z]\.[A-Za-z0-9_*+?>=().-]+$/,
+  /^germline [A-Z][A-Z0-9-]*:[gcp]\.[A-Za-z0-9_*+?>=().-]+$/,
+  /^[A-Z][A-Z0-9-]*:[gcp]\.[A-Za-z0-9_*+?>=().-]+$/,
   /^[A-Z][A-Z0-9-]* \([A-Za-z][A-Za-z0-9 -]*\)$/,
   /^\([A-Z][A-Z0-9-]*,[A-Z][A-Z0-9-]*\):fusion\(e\.\d+,e\.\d+\)$/,
 ];
