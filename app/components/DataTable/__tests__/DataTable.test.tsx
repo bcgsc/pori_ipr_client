@@ -243,6 +243,60 @@ describe('DataTable', () => {
     await waitFor(() => expect(usernameHeader).toHaveAttribute('aria-sort', 'ascending'));
   });
 
+  describe('collapseColumnFields row order', () => {
+    // Non-alphabetical input with a repeated collapse key (MYC), so a forced
+    // ascending sort would visibly reorder the rows.
+    const collapseRows = [
+      { ident: 'myc-1', gene: 'MYC', drug: 'drugA' },
+      { ident: 'erbb2', gene: 'ERBB2', drug: 'drugB' },
+      { ident: 'myc-2', gene: 'MYC', drug: 'drugC' },
+      { ident: 'abl1', gene: 'ABL1', drug: 'drugD' },
+    ];
+    const collapseColDefs = [
+      { headerName: 'Gene', field: 'gene' },
+      { headerName: 'Drug', field: 'drug' },
+      { headerName: 'ident', field: 'ident' },
+    ];
+
+    // Reads the rendered order from the non-collapsed ident column, ordered by
+    // the grid's row-index so it does not depend on DOM insertion order.
+    const getRenderedIdents = (container: HTMLElement): string[] => (
+      Array.from(container.querySelectorAll('.ag-center-cols-container .ag-row'))
+        .sort((a, b) => Number(a.getAttribute('row-index')) - Number(b.getAttribute('row-index')))
+        .map((row) => row.querySelector('[col-id="ident"]')?.textContent)
+    );
+
+    test('suppressCollapseSort preserves the input order', async () => {
+      const { container } = render(
+        <DataTable
+          rowData={collapseRows}
+          columnDefs={collapseColDefs}
+          collapseColumnFields={['gene']}
+          suppressCollapseSort
+        />,
+      );
+
+      await screen.findByText('erbb2');
+
+      await waitFor(() => expect(getRenderedIdents(container)).toEqual(['myc-1', 'erbb2', 'myc-2', 'abl1']));
+    });
+
+    test('without suppressCollapseSort, rows are sorted ascending by the collapse column', async () => {
+      const { container } = render(
+        <DataTable
+          rowData={collapseRows}
+          columnDefs={collapseColDefs}
+          collapseColumnFields={['gene']}
+        />,
+      );
+
+      await screen.findByText('erbb2');
+
+      // ABL1 < ERBB2 < MYC; the two MYC rows keep their relative input order.
+      await waitFor(() => expect(getRenderedIdents(container)).toEqual(['abl1', 'erbb2', 'myc-1', 'myc-2']));
+    });
+  });
+
   test('Unchecking a column in the picker hides it', async () => {
     render(
       <DataTable
