@@ -8,7 +8,7 @@ import {
 const mut = (ident: string, gene: string, proteinChange: string) => ({
   ident, variantType: 'mut', gene: { name: gene }, proteinChange,
 });
-const cnv = (ident: string, gene: string, cnvState: string, copyChange: number | null) => ({
+const cnv = (ident: string, gene: string, cnvState: string, copyChange: number | string | null) => ({
   ident, variantType: 'cnv', gene: { name: gene }, cnvState, copyChange,
 });
 const sv = (ident: string, gene1: string, gene2: string) => ({
@@ -93,6 +93,33 @@ describe('sortRapidVariants', () => {
       cnv('present', 'ERBB2', 'amplification', 3),
     ];
     expect(order(rows)).toEqual(['present', 'missing']);
+  });
+
+  test('keeps repeated variants with missing copy change adjacent for row collapsing', () => {
+    const rows = [
+      cnv('myc1', 'MYC', 'amplification', null),
+      cnv('erbb2', 'ERBB2', 'amplification', null),
+      cnv('myc2', 'MYC', 'amplification', null),
+      cnv('ccnd1', 'CCND1', 'amplification', 5),
+      cnv('pten1', 'PTEN', 'Homozygous Loss', null),
+      cnv('cdkn2a', 'CDKN2A', 'Homozygous Loss', null),
+      cnv('pten2', 'PTEN', 'Homozygous Loss', null),
+    ];
+    // Numeric copy change first, then missing values fall back to the
+    // collapseable-column order so identical variants sit next to each other.
+    expect(order(rows)).toEqual(['ccnd1', 'erbb2', 'myc1', 'myc2', 'cdkn2a', 'pten1', 'pten2']);
+  });
+
+  test('treats blank-string copy change as missing, not zero', () => {
+    const rows = [
+      cnv('pten1', 'PTEN', 'Homozygous Loss', ''),
+      cnv('rb1', 'RB1', 'Homozygous Loss', -2),
+      cnv('cdkn2a', 'CDKN2A', 'Homozygous Loss', null),
+      cnv('pten2', 'PTEN', 'Homozygous Loss', '  '),
+    ];
+    // Number('') is 0, which would otherwise rank blanks above every real
+    // (negative) homdel value. Blanks sort with null at the bottom, by gene.
+    expect(order(rows)).toEqual(['rb1', 'cdkn2a', 'pten1', 'pten2']);
   });
 
   test('orders other-CNV alphabetically, NOT by copy change', () => {

@@ -204,9 +204,12 @@ const getAlterationRank = (row: Record<string, unknown>): number => {
 };
 
 // Numeric copy change used to order rows within a CNV group high -> low.
-// Missing / non-numeric copy change sorts to the bottom of its group.
+// Missing / blank / non-numeric copy change sorts to the bottom of its group.
 const getCopyChangeNumber = (row: Record<string, unknown>): number => {
-  const numeric = Number(getCopyChangeValue(row as unknown as Parameters<typeof getCopyChangeValue>[0]));
+  const value = getCopyChangeValue(row as unknown as Parameters<typeof getCopyChangeValue>[0]);
+  // Number('') and Number('  ') are 0, so blank strings must be treated as missing explicitly.
+  if (typeof value === 'string' && value.trim() === '') return Number.NEGATIVE_INFINITY;
+  const numeric = Number(value);
   return Number.isNaN(numeric) ? Number.NEGATIVE_INFINITY : numeric;
 };
 
@@ -230,8 +233,9 @@ const sortRapidVariants = <T extends Record<string, unknown>>(
     // Copy-number ordering (high -> low) applies only within the amp and homdel
     // groups; other CNV states fall through to alphabetical order.
     if (rank === ALTERATION_RANK.CNV_AMP || rank === ALTERATION_RANK.CNV_HOMLOSS) {
-      const copyDiff = getCopyChangeNumber(b) - getCopyChangeNumber(a);
-      if (copyDiff !== 0) return copyDiff;
+      const aCopy = getCopyChangeNumber(a);
+      const bCopy = getCopyChangeNumber(b);
+      if (aCopy !== bCopy) return bCopy - aCopy;
     }
 
     return compareByCollapseableCols(a, b, relevantDefs);
