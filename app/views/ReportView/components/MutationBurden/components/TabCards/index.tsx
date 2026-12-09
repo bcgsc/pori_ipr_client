@@ -105,6 +105,12 @@ const TabCards = ({
             </div>
             <div className="mutation-burden__comparator-container">
               <Typography variant="body2" className="mutation-burden__comparator--padded">
+                Total SNVs (count):
+                {` ${burden.totalSnvCount}`}
+              </Typography>
+            </div>
+            <div className="mutation-burden__comparator-container">
+              <Typography variant="body2" className="mutation-burden__comparator--padded">
                 Protein Coding SNVs (percentile):
                 {` ${burden.codingSnvPercentile}`}
               </Typography>
@@ -124,6 +130,12 @@ const TabCards = ({
               <Typography variant="body2" className="mutation-burden__comparator--padded">
                 Protein Coding Indels (count):
                 {` ${burden.codingIndelsCount}`}
+              </Typography>
+            </div>
+            <div className="mutation-burden__comparator-container">
+              <Typography variant="body2" className="mutation-burden__comparator--padded">
+                Total Indels (count):
+                {` ${burden.totalIndelCount}`}
               </Typography>
             </div>
             <div className="mutation-burden__comparator-container">
